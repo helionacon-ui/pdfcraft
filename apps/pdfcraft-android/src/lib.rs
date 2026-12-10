@@ -18,6 +18,7 @@ pub mod chooser;
 pub mod gestures;
 pub mod shell;
 pub mod storage;
+pub mod system_picker;
 
 use pdfcraft_ui_egui::PdfCraftApp;
 
@@ -87,6 +88,18 @@ mod android {
         // Settings, recovery and caches go in the app's private storage; HOME is the shared
         // storage, so the file chooser starts where the person's PDFs are (Download, Documents).
         set_folders(app.internal_data_path().as_deref());
+        // Open, Save and Folder show Android's own file picker (CraftActivity).
+        craft::dialogs::set_android_picker(Box::new(|kind, extensions, name| {
+            use craft::dialogs::AndroidPick;
+            use crate::system_picker::Kind;
+            let kind = match kind {
+                AndroidPick::File => Kind::File,
+                AndroidPick::Files => Kind::Files,
+                AndroidPick::Folder => Kind::Folder,
+                AndroidPick::Save => Kind::Save,
+            };
+            crate::system_picker::pick(kind, &extensions, name.as_deref())
+        }));
         let options = eframe::NativeOptions {
             android_app: Some(app.clone()),
             renderer: eframe::Renderer::Glow,

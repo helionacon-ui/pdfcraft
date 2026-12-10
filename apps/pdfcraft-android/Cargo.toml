@@ -27,7 +27,7 @@ name = "pdfcraft_android"
 
 [dependencies]
 pdfcraft-ui-egui = { workspace = true }
-craft = { workspace = true, features = ["platform", "ui", "window"] }
+craft = { workspace = true, features = ["platform", "ui", "window", "dialogs"] }
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
 eframe = { workspace = true, features = ["default_fonts", "glow", "persistence", "links"] }
 log = { workspace = true }
