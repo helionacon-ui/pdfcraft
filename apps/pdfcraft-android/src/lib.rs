@@ -14,6 +14,8 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 pub mod adaptive;
+pub mod chooser;
+pub mod gestures;
 pub mod shell;
 pub mod storage;
 
@@ -85,7 +87,6 @@ mod android {
         // Settings, recovery and caches go in the app's private storage; HOME is the shared
         // storage, so the file chooser starts where the person's PDFs are (Download, Documents).
         set_folders(app.internal_data_path().as_deref());
-        crate::storage::ask_for_all_files_access();
         let options = eframe::NativeOptions {
             android_app: Some(app.clone()),
             renderer: eframe::Renderer::Glow,
@@ -110,7 +111,11 @@ mod android {
     fn set_folders(private: Option<&std::path::Path>) {
         let mut vars = vec![("HOME", std::path::PathBuf::from(crate::storage::SHARED_STORAGE))];
         if let Some(private) = private {
-            vars.extend([("XDG_DATA_HOME", private.join("data")), ("XDG_CONFIG_HOME", private.join("config")), ("XDG_CACHE_HOME", private.join("cache"))]);
+            vars.extend([
+                ("XDG_DATA_HOME", private.join("data")),
+                ("XDG_CONFIG_HOME", private.join("config")),
+                ("XDG_CACHE_HOME", private.join("cache")),
+            ]);
         }
         for (key, path) in vars {
             let _ = std::fs::create_dir_all(&path);
