@@ -29,7 +29,7 @@ name = "pdfcraft_android"
 pdfcraft-ui-egui = { workspace = true }
 craft = { workspace = true, features = ["platform", "ui", "window"] }
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
-eframe = { workspace = true, features = ["default_fonts", "glow", "accesskit", "persistence", "links"] }
+eframe = { workspace = true, features = ["default_fonts", "glow", "persistence", "links"] }
 log = { workspace = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
@@ -39,3 +39,8 @@ android_logger = "0.15"
 # Settings › All files access (src/storage.rs).
 jni = "0.21"
 ndk-context = "0.1"
+
+# eframe has accesskit on Android only with android-game-activity (a Java activity); the
+# NativeActivity build goes without it.
+[target.'cfg(not(target_os = "android"))'.dependencies]
+eframe = { workspace = true, features = ["accesskit"] }
