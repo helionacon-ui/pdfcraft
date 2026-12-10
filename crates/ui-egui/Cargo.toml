@@ -46,7 +46,6 @@ web-time = { workspace = true }
 # Hands rendered rasters to egui as its pixels, without copying; already in the tree through egui and wgpu.
 bytemuck = { version = "1", features = ["extern_crate_alloc"] }
 
-rfd = { workspace = true }
 craft-image-codecs = { workspace = true }
 base64 = "0.23"
 # Unicode bidi paragraph segmentation for right-to-left comment wrapping; egui 0.37's epaint owns
@@ -65,6 +64,11 @@ craft = { workspace = true, features = ["update", "platform-clipboard-system", "
 # Control-channel tokens.
 getrandom = "0.4"
 # Create ▸ Clipboard (images; already in the tree through egui-winit).
+
+# Neither has an Android backend (the UI's code uses neither directly; craft-dialogs and
+# craft-platform cover Android with the in-app chooser and an in-app clipboard).
+[target.'cfg(not(any(target_arch = "wasm32", target_os = "android")))'.dependencies]
+rfd = { workspace = true }
 arboard = { version = "3.6", default-features = false, features = ["image-data"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]

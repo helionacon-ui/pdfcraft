@@ -1,0 +1,41 @@
+[package]
+name = "pdfcraft-android"
+description = "PdfCraft for Android phones and tablets: the desktop app in a NativeActivity"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+# The workspace forbids unsafe code. Android needs it in exactly three places, all in this crate:
+# the `android_main` entry point (`#[unsafe(no_mangle)]`), setting HOME before any thread starts,
+# and taking the JavaVM and activity android-activity hands over (src/storage.rs). So this crate
+# denies it, and allows it on those items alone, each with a SAFETY comment.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "pdfcraft_android"
+
+[dependencies]
+pdfcraft-ui-egui = { workspace = true }
+craft = { workspace = true, features = ["platform", "ui", "window"] }
+egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
+eframe = { workspace = true, features = ["default_fonts", "glow", "accesskit", "persistence", "links"] }
+log = { workspace = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { workspace = true, features = ["android-native-activity"] }
+winit = { version = "0.30", default-features = false, features = ["android-native-activity", "rwh_06"] }
+android_logger = "0.15"
+# Settings › All files access (src/storage.rs).
+jni = "0.21"
+ndk-context = "0.1"

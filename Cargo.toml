@@ -210,3 +210,88 @@ vello_common = { path = "vendor/vello_common" }
 vello_cpu = { path = "vendor/vello_cpu" }
 
 # END port-kit framework patch
+
+# Android: craft-libs at the same commit (9888a58) plus the Android changes (craft-dialogs answers every pick
+# with the in-app chooser, craft-platform's system clipboard is in-app). Every craft-libs crate comes from the
+# branch, so no type is built twice.
+[patch."https://github.com/storytold/craft-libs"]
+craft = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-atomic = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-automation = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-behavior = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-browse = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-cfb = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-cloud-ui = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-cms = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-codepage = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-color-ui = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-control = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-csv = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-dds = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-dialogs = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-docpath = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-docx = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-draw = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-drawingml = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-flags = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-flow = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-font-catalog = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-font-manager = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-font-store = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-fonts-build = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-host = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-html = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-i18n = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-image-codecs = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-imaging = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-jpeg = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-jsonrpc = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-keymap = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-markdown = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-math = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-mcp-server = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-menu = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-metadata = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-metafile = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-mime = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-offcrypto = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-opc = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-pages = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-pdf = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-pkcs7 = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-platform = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-pptx = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-prc = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-print = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-quit = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-review = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-rtf = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-settings = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-stream-codecs = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-svg = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-table = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-text = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-theme = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-theme-store = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-tiff = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-time = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-timeline = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-tracked = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-ui = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-ui-canvas = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-ui-contract = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-ui-macros = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-ui-panels = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-ui-patterns = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-ui-shell = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-ui-widgets = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-update = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-web-api = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-web-host = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-win32 = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-window = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-wordmodel = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-xfa = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-xfdf = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-xml = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
+craft-zip = { git = "https://github.com/helionacon-ui/craft-libs", branch = "android/9888a58" }
