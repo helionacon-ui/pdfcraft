@@ -1,0 +1,38 @@
+name: Android emulator
+
+# Installs the latest Android build (the android-<version> release's x86_64 APK) in an emulator and
+# runs packaging/android/emulator-test.sh: start, open the file picker, choose a file, read it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: The latest Android build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir apk
+          tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 20 --json tagName --jq '[.[] | select(.tagName | startswith("android-"))][0].tagName')"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*-android-x86_64.apk' --dir apk
+          ls -la apk
+          sudo apt-get update && sudo apt-get install -y imagemagick
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash packaging/android/emulator-test.sh apk/*-android-x86_64.apk ai.storyteller.pdfcraft PdfCraft
