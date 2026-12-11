@@ -77,7 +77,7 @@ nodes
 in_picker() { front | grep -q documentsui; }
 tap_row() {
     local line
-    for _ in $(seq 1 15); do
+    for _ in $(seq 1 6); do
         wait_dialogs
         line="$(nodes | grep " $1\$" | head -1)"
         if [[ -n "$line" ]]; then
@@ -93,7 +93,10 @@ tap_row() {
 echo "== choose ${TEST_FILE:=prueba.pdf}"
 if ! tap_row "$TEST_FILE"; then
     adb shell input tap 73 192; sleep 3; wait_dialogs      # the picker's drawer
-    adb shell input tap 441 642; sleep 5; shot downloads   # Downloads
+    # Recent and Downloads list what Android has indexed, which may be nothing yet: the device's
+    # own root lists the folders as they are.
+    adb shell input tap 441 856; sleep 5; shot device      # the device, under Downloads in the drawer
+    tap_row "Download"; sleep 4; shot download-folder
     tap_row "$TEST_FILE" || nodes | head -20
 fi
 sleep 14; wait_dialogs; front; shot after-pick
