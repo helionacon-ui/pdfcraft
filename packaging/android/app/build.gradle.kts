@@ -64,6 +64,8 @@ android {
         jniLibs {
             // Extracted to disk as NativeActivity expects on every Android version it supports.
             useLegacyPackaging = true
+            // Function names stay in the library, so a crash report names where it failed.
+            keepDebugSymbols += "**/*.so"
         }
     }
 }

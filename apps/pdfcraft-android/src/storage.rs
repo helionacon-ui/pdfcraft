@@ -51,8 +51,8 @@ pub fn language() -> String {
 
 #[cfg(target_os = "android")]
 mod android {
-    use jni::objects::{JObject, JString, JValue};
     use jni::AttachGuard;
+    use jni::objects::{JObject, JString, JValue};
 
     /// Android 11: the version with All files access.
     const ANDROID_11: i32 = 30;
@@ -115,7 +115,11 @@ mod android {
             return Ok(());
         }
         guarded(&mut env, |env| {
-            request(env, &activity, &["android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO"])
+            request(
+                env,
+                &activity,
+                &["android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO"],
+            )
         })
     }
 
@@ -124,12 +128,18 @@ mod android {
         let mut env = vm.attach_current_thread()?;
         let sdk = guarded(&mut env, sdk)?;
         if sdk < ANDROID_11 {
-            return guarded(&mut env, |env| request(env, &activity, &["android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"]));
+            return guarded(&mut env, |env| {
+                request(env, &activity, &["android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"])
+            });
         }
         if sdk >= ANDROID_13 {
             // The permission dialog: photos, videos and audio, wherever they are.
             let _ = guarded(&mut env, |env| {
-                request(env, &activity, &["android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO"])
+                request(
+                    env,
+                    &activity,
+                    &["android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO"],
+                )
             });
         }
         if granted()? {
@@ -141,9 +151,8 @@ mod android {
             let package: String = env.get_string(&JString::from(package))?.into();
             let action = env.new_string("android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION")?;
             let address = env.new_string(format!("package:{package}"))?;
-            let uri = env
-                .call_static_method("android/net/Uri", "parse", "(Ljava/lang/String;)Landroid/net/Uri;", &[JValue::Object(&address)])?
-                .l()?;
+            let uri =
+                env.call_static_method("android/net/Uri", "parse", "(Ljava/lang/String;)Landroid/net/Uri;", &[JValue::Object(&address)])?.l()?;
             let intent =
                 env.new_object("android/content/Intent", "(Ljava/lang/String;Landroid/net/Uri;)V", &[JValue::Object(&action), JValue::Object(&uri)])?;
             env.call_method(&activity, "startActivity", "(Landroid/content/Intent;)V", &[JValue::Object(&intent)])?;

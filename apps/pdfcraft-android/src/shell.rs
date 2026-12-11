@@ -44,6 +44,8 @@ pub struct AndroidShell<A> {
     pub on_test: Option<Box<dyn FnMut(&mut A, &egui::Context)>>,
     /// A document whose saved copy couldn't be written back, and when that was heard.
     notice: Option<(String, std::time::Instant)>,
+    /// How the app ended last time, when it crashed or hung: shown once, to copy or share.
+    last_exit: Option<String>,
 }
 
 impl<A: eframe::App> AndroidShell<A> {
@@ -61,6 +63,7 @@ impl<A: eframe::App> AndroidShell<A> {
             on_open: None,
             on_test: None,
             notice: None,
+            last_exit: None,
         }
     }
 
@@ -113,6 +116,7 @@ impl<A: eframe::App> AndroidShell<A> {
                     None => test_pick(),
                 },
                 FromActivity::NotWrittenBack(name) => self.notice = Some((name, std::time::Instant::now())),
+                FromActivity::LastExit(path) => self.last_exit = last_exit_report(&path),
             }
         }
         if !opened.is_empty() {
@@ -190,6 +194,69 @@ impl<A> AndroidShell<A> {
     }
 }
 
+/// Android's report of the last exit in `path`, with the last panic Rust wrote beside it.
+fn last_exit_report(path: &std::path::Path) -> Option<String> {
+    let mut text = std::fs::read_to_string(path).ok()?;
+    if let Some(panic) = path.parent().and_then(|folder| crate::crash::last_report(folder, 32 * 1024)) {
+        text = format!("{panic}\n----\n{text}");
+    }
+    log::error!("last exit: {text}");
+    Some(text)
+}
+
+impl<A> AndroidShell<A> {
+    /// The last crash or hang, shown once: what to send so it can be fixed.
+    fn last_exit_window(&mut self, ctx: &egui::Context) {
+        let Some(text) = &self.last_exit else { return };
+        let es = crate::storage::language() == "es";
+        let (title, intro, copy, share, close) = if es {
+            (
+                format!("{} se cerró la última vez", crate::APP_NAME),
+                "Este informe dice dónde falló. Compártelo o cópialo y envíalo para que se pueda arreglar.",
+                "Copiar",
+                "Compartir",
+                "Cerrar",
+            )
+        } else {
+            (
+                format!("{} closed unexpectedly last time", crate::APP_NAME),
+                "This report says where it failed. Share or copy it and send it so it can be fixed.",
+                "Copy",
+                "Share",
+                "Close",
+            )
+        };
+        let mut keep = true;
+        let size = ctx.content_rect().size();
+        egui::Window::new(title.as_str())
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+            .fixed_size(egui::vec2((size.x - 32.0).min(640.0), (size.y * 0.6).max(160.0)))
+            .order(egui::Order::Foreground)
+            .show(ctx, |ui| {
+                ui.label(intro);
+                ui.horizontal(|ui| {
+                    if ui.button(share).clicked() {
+                        crate::activity::share_text(&title, text);
+                    }
+                    if ui.button(copy).clicked() {
+                        crate::activity::copy_text(text);
+                    }
+                    if ui.button(close).clicked() {
+                        keep = false;
+                    }
+                });
+                egui::ScrollArea::vertical().show(ui, |ui| {
+                    ui.add(egui::Label::new(egui::RichText::new(text.as_str()).monospace().small()).wrap());
+                });
+            });
+        if !keep {
+            self.last_exit = None;
+        }
+    }
+}
+
 /// The emulator test's pick: the system picker is opened as the app's Open opens it, and what
 /// comes back is logged with each file's size, which shows the app can read it.
 fn test_pick() {
@@ -247,6 +314,7 @@ impl<A: eframe::App> eframe::App for AndroidShell<A> {
         }
         self.files_bar(&ctx);
         self.write_back_notice(&ctx);
+        self.last_exit_window(&ctx);
     }
 
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {

@@ -45,8 +45,8 @@ pub fn pick(kind: Kind, extensions: &[String], name: Option<&str>) -> Result<Rec
 
 #[cfg(target_os = "android")]
 mod android {
-    use jni::objects::{JObject, JObjectArray, JString, JValue};
     use jni::AttachGuard;
+    use jni::objects::{JObject, JObjectArray, JString, JValue};
 
     use crate::jvm::vm_and_activity;
 
