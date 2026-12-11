@@ -40,6 +40,8 @@ for _ in 1 2 3; do nodes | head -5; tap_text "Allow" || tap_text "Allow all" || 
 
 # UI_TAPS="x,y x,y …": taps in the app itself, a screenshot after each, to reach the picker the
 # way a person does. When given, the app is not asked to open its picker by the test request.
+# (packaging/android/emulator-taps.txt holds them for a run started by a push.)
+[[ -z "${UI_TAPS:-}" && -f "$(dirname "$0")/emulator-taps.txt" ]] && UI_TAPS="$(cat "$(dirname "$0")/emulator-taps.txt")"
 if [[ -n "${UI_TAPS:-}" ]]; then
     n=0
     for tap in $UI_TAPS; do n=$((n + 1)); adb shell input tap "${tap%,*}" "${tap#*,}"; sleep 4; wait_dialogs; front; shot "tap-$n"; done

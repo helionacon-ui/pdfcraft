@@ -3,6 +3,9 @@ name: Android emulator
 # Installs the latest Android build (the android-<version> release's x86_64 APK) in an emulator and
 # runs packaging/android/emulator-test.sh: start, open the file picker, choose a file, read it.
 on:
+  push:
+    branches: [android]
+    paths: ['packaging/android/emulator-test.sh', 'packaging/android/emulator-taps.txt', '.github/workflows/android-emulator.yml']
   workflow_dispatch:
     inputs:
       taps:

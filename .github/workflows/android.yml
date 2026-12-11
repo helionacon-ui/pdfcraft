@@ -8,7 +8,7 @@ on:
   push:
     branches: [android]
     tags: ['android-v*']
-    paths-ignore: ['packaging/android/emulator-test.sh', '.github/workflows/android-emulator.yml']
+    paths-ignore: ['packaging/android/emulator-test.sh', 'packaging/android/emulator-taps.txt', '.github/workflows/android-emulator.yml']
   workflow_dispatch:
 
 permissions:
