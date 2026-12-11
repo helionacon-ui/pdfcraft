@@ -177,14 +177,20 @@ impl Chooser {
             return;
         }
         let Some((request, answer)) = lock(&self.queue).pop_front() else { return };
-        let folder = request
-            .start
-            .clone()
-            .filter(|p| p.is_dir())
-            .or_else(|| lock(&self.last).clone())
-            .unwrap_or_else(|| PathBuf::from(SHARED_STORAGE));
+        let folder =
+            request.start.clone().filter(|p| p.is_dir()).or_else(|| lock(&self.last).clone()).unwrap_or_else(|| PathBuf::from(SHARED_STORAGE));
         let name = request.file_name.clone().unwrap_or_default();
-        let mut next = Open { request, granted: true, listed: std::time::Instant::now(), answer, folder, entries: Vec::new(), error: None, selected: Vec::new(), name };
+        let mut next = Open {
+            request,
+            granted: true,
+            listed: std::time::Instant::now(),
+            answer,
+            folder,
+            entries: Vec::new(),
+            error: None,
+            selected: Vec::new(),
+            name,
+        };
         refresh(&mut next);
         *open = Some(next);
     }
@@ -233,10 +239,15 @@ impl Chooser {
                     state.folder = up;
                     refresh(state);
                 }
-                ui.label(state.folder.strip_prefix(SHARED_STORAGE).map_or_else(|_| state.folder.display().to_string(), |p| format!("/{}", p.display())));
+                ui.label(
+                    state.folder.strip_prefix(SHARED_STORAGE).map_or_else(|_| state.folder.display().to_string(), |p| format!("/{}", p.display())),
+                );
             });
             if !state.granted {
-                ui.colored_label(ui.visuals().warn_fg_color, t("This app can't open your files yet. Allow \"All files access\" so it can read and save them anywhere."));
+                ui.colored_label(
+                    ui.visuals().warn_fg_color,
+                    t("This app can't open your files yet. Allow \"All files access\" so it can read and save them anywhere."),
+                );
                 if ui.add(egui::Button::new(t("Allow access")).min_size(egui::vec2(160.0, 44.0))).clicked() {
                     crate::storage::ask_for_all_files_access();
                 }

@@ -6,6 +6,8 @@
 //! * Files: Android has no system file panel an app without Java can wait on, so craft-dialogs'
 //!   own in-app chooser answers every Open, Save and Folder pick, over the device's shared storage
 //!   (Download, Documents, …). The first start asks for "All files access" once.
+//! * Open with: a PDF tapped in the file manager, the browser or a mail opens here (the manifest's
+//!   VIEW filter; `CraftActivity` hands the file over as a path).
 //! * Clipboard: copy and paste work inside PdfCraft; the system clipboard is not reached yet.
 //! * Printing goes through the same print pipeline to a PDF file; there is no system printer list.
 //! * The layout adapts to the phone or tablet ([`adaptive`]), and [`shell`] maps Back, the
@@ -13,8 +15,10 @@
 
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
+pub mod activity;
 pub mod adaptive;
 pub mod chooser;
+pub mod crash;
 pub mod gestures;
 pub mod shell;
 pub mod storage;
@@ -42,14 +46,16 @@ fn install_runtime(cc: &eframe::CreationContext<'_>, lang: pdfcraft_ui_egui::i18
 
 /// The app, set up as the desktop's `app_creator` sets it up, minus what Android has no use for
 /// (single instance, window placement, native menus, update checks, agent sockets).
-pub fn create(cc: &eframe::CreationContext<'_>) -> Result<PdfCraftApp, String> {
+/// Returns the app and the sender that queues files for it to open (as the desktop's "Open
+/// with" and second-instance requests do).
+pub fn create(cc: &eframe::CreationContext<'_>) -> Result<(PdfCraftApp, craft::platform::open::IntakeSender), String> {
     use pdfcraft_ui_egui::i18n::{AUTO, Lang, normalize_pref};
     let settings = pdfcraft_ui_egui::settings::open();
     let lang = Lang::from_pref(settings.get().behavior.language.as_deref().and_then(normalize_pref).unwrap_or(AUTO));
     install_runtime(cc, lang)?;
     let ctx = cc.egui_ctx.clone();
     let wake = craft::host::Wake::new(move || ctx.request_repaint());
-    let intake = craft::platform::open::FileIntake::new(wake).0;
+    let (intake, opener) = craft::platform::open::FileIntake::new(wake);
     let mut app = PdfCraftApp::with_intake(&cc.egui_ctx, intake);
     app.units = pdfcraft_ui_egui::units::Unit::system();
     app.apply_settings(settings.get());
@@ -61,7 +67,7 @@ pub fn create(cc: &eframe::CreationContext<'_>) -> Result<PdfCraftApp, String> {
     app.build_date = option_env!("PDFCRAFT_BUILD_DATE").map(str::to_owned);
     app.build_version = Some(env!("CARGO_PKG_VERSION").to_owned());
     app.renderer = Some("OpenGL ES (glow)".to_owned());
-    Ok(app)
+    Ok((app, opener))
 }
 
 #[cfg(target_os = "android")]
@@ -85,13 +91,15 @@ mod android {
     #[unsafe(no_mangle)]
     fn android_main(app: AndroidApp) {
         android_logger::init_once(android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("PdfCraft"));
+        // A crash leaves a line in the log and in Android/data/<app id>/files/crash.txt.
+        crate::crash::install(app.external_data_path());
         // Settings, recovery and caches go in the app's private storage; HOME is the shared
         // storage, so the file chooser starts where the person's PDFs are (Download, Documents).
         set_folders(app.internal_data_path().as_deref());
         // Open, Save and Folder show Android's own file picker (CraftActivity).
         craft::dialogs::set_android_picker(Box::new(|kind, extensions, name| {
-            use craft::dialogs::AndroidPick;
             use crate::system_picker::Kind;
+            use craft::dialogs::AndroidPick;
             let kind = match kind {
                 AndroidPick::File => Kind::File,
                 AndroidPick::Files => Kind::Files,
@@ -110,13 +118,20 @@ mod android {
             "PdfCraft",
             options,
             Box::new(move |cc| {
-                let pdf = super::create(cc)?;
-                Ok(Box::new(super::shell::AndroidShell::new(pdf, Box::new(Activity(app)))))
+                let (pdf, opener) = super::create(cc)?;
+                let mut shell = super::shell::AndroidShell::new(pdf, Box::new(Activity(app)));
+                // A PDF opened from the file manager, the browser or a mail ("Open with PdfCraft").
+                shell.on_open = Some(Box::new(move |paths| opener.open(paths)));
+                Ok(Box::new(shell))
             }),
         );
         if let Err(e) = result {
             log::error!("PdfCraft stopped: {e}");
         }
+        // Android may start the activity again in this same process, and winit's event loop can
+        // be made only once: leave, so the next start is a fresh process. Settings and
+        // documents were saved by on_exit above.
+        std::process::exit(0);
     }
 
     /// Android sets neither HOME nor the XDG folders that the settings, recovery and cache
