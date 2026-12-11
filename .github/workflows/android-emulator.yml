@@ -4,6 +4,10 @@ name: Android emulator
 # runs packaging/android/emulator-test.sh: start, open the file picker, choose a file, read it.
 on:
   workflow_dispatch:
+    inputs:
+      taps:
+        description: 'Taps in the app ("x,y x,y"), instead of the test request'
+        default: ''
 
 permissions:
   contents: read
@@ -35,4 +39,4 @@ jobs:
           target: google_apis
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash packaging/android/emulator-test.sh apk/*-android-x86_64.apk ai.storyteller.pdfcraft PdfCraft
+          script: UI_TAPS="${{ inputs.taps }}" bash packaging/android/emulator-test.sh apk/*-android-x86_64.apk ai.storyteller.pdfcraft PdfCraft
