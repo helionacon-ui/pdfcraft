@@ -67,6 +67,7 @@ for _ in 1 2 3; do nodes | head -5; tap_text "Allow" || tap_text "Allow all" || 
 # (packaging/android/emulator-taps.txt holds them for a run started by a push.)
 [[ -z "${UI_TAPS:-}" && -f "$(dirname "$0")/emulator-taps.txt" ]] && UI_TAPS="$(cat "$(dirname "$0")/emulator-taps.txt")"
 if [[ -n "${UI_TAPS:-}" ]]; then
+    sleep 8   # the app is coming back from the permission dialog
     n=0
     for tap in $UI_TAPS; do
         n=$((n + 1))
