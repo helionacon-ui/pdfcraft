@@ -125,6 +125,11 @@ mod android {
                 let mut shell = super::shell::AndroidShell::new(pdf, Box::new(Activity(app)));
                 // A PDF opened from the file manager, the browser or a mail ("Open with PdfCraft").
                 shell.on_open = Some(Box::new(move |paths| opener.open(paths)));
+                // The emulator test runs the app's own File › Open, so the whole path is tested.
+                shell.on_test = Some(Box::new(|pdf, ctx| {
+                    log::info!("TEST: running file.open");
+                    pdf.run_command(ctx, "file.open");
+                }));
                 Ok(Box::new(shell))
             }),
         );
@@ -140,9 +145,12 @@ mod android {
     /// Android sets neither HOME nor the XDG folders that the settings, recovery and cache
     /// folders are found from.
     fn set_folders(private: Option<&std::path::Path>) {
-        let mut vars = vec![("HOME", std::path::PathBuf::from(crate::storage::SHARED_STORAGE))];
+        // HOME too is private: recovery, autosave and whatever else the app keeps under it must be
+        // writable with no permission. Files are reached through Android's picker, not by path.
+        let mut vars = Vec::new();
         if let Some(private) = private {
             vars.extend([
+                ("HOME", private.to_path_buf()),
                 ("XDG_DATA_HOME", private.join("data")),
                 ("XDG_CONFIG_HOME", private.join("config")),
                 ("XDG_CACHE_HOME", private.join("cache")),
