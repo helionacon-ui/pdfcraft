@@ -61,7 +61,8 @@ if [[ -n "${UI_TAPS:-}" ]]; then
     for tap in $UI_TAPS; do
         n=$((n + 1))
         # "k:113+43" presses keys together (Ctrl+O); "x,y" taps.
-        if [[ "$tap" == k:* ]]; then adb shell input keycombination $(echo "${tap#k:}" | tr '+' ' '); else adb shell input tap "${tap%,*}" "${tap#*,}"; fi
+        if [[ "$tap" == s:* ]]; then t="${tap#s:}"; adb shell input swipe "${t%,*}" "${t#*,}" "${t%,*}" "${t#*,}" 700   # a long press
+        elif [[ "$tap" == k:* ]]; then adb shell input keycombination $(echo "${tap#k:}" | tr '+' ' '); else adb shell input tap "${tap%,*}" "${tap#*,}"; fi
         sleep 5; wait_dialogs; front; shot "tap-$n"
     done
 else
