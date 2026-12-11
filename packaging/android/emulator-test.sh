@@ -23,8 +23,17 @@ tap_text() {
     adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))
 }
 
+# Shared storage isn't writable for a while after the emulator boots: push until the file is there.
+push_file() {
+    for _ in $(seq 1 20); do
+        adb push "$1" "/sdcard/Download/$(basename "$1")" >/dev/null 2>&1
+        adb shell ls "/sdcard/Download/$(basename "$1")" >/dev/null 2>&1 && { echo "pushed $1"; return 0; }
+        sleep 5
+    done
+    echo "could not push $1"; return 1
+}
 convert -size 320x240 gradient:blue-orange /tmp/prueba.jpg
-adb push /tmp/prueba.jpg /sdcard/Download/prueba.jpg
+push_file /tmp/prueba.jpg
 # A small valid PDF: one page that says "Prueba".
 python3 - <<'PY'
 objs = [b"<</Type/Catalog/Pages 2 0 R>>", b"<</Type/Pages/Kids[3 0 R]/Count 1>>",
@@ -40,7 +49,7 @@ out += b"xref\n0 %d\n" % (len(objs) + 1) + b"0000000000 65535 f \n" + b"".join(b
 out += b"trailer<</Size %d/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF\n" % (len(objs) + 1, xref)
 open("/tmp/prueba.pdf", "wb").write(out)
 PY
-adb push /tmp/prueba.pdf /sdcard/Download/prueba.pdf
+push_file /tmp/prueba.pdf
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/prueba.jpg >/dev/null
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/prueba.pdf >/dev/null
 
