@@ -42,6 +42,7 @@ open("/tmp/prueba.pdf", "wb").write(out)
 PY
 adb push /tmp/prueba.pdf /sdcard/Download/prueba.pdf
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/prueba.jpg >/dev/null
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/prueba.pdf >/dev/null
 
 adb install -r "$apk"
 adb logcat -c
@@ -71,17 +72,31 @@ adb shell am start -n "$activity" --ez craft.test.pick true; sleep 3
 adb shell input tap 3 3; sleep 8; wait_dialogs; front; shot picker
 fi
 nodes
-# The picker (a 1080-wide screen): the first file row, the drawer button, Downloads in the drawer.
+# The picker lists files once Android has indexed them, which takes a while after the push:
+# wait for the test file's row, then tap the middle of it.
 in_picker() { front | grep -q documentsui; }
-echo "== choose the test file (first row of Recent, else of Downloads)"
-wait_dialogs; nodes | head -12
-adb shell input tap 290 626; sleep 6; wait_dialogs
-if in_picker; then
-    adb shell input tap 73 192; sleep 3; wait_dialogs
-    adb shell input tap 441 642; sleep 5; wait_dialogs; nodes | head -12; shot downloads
-    adb shell input tap 290 626; sleep 6; wait_dialogs
+tap_row() {
+    local line
+    for _ in $(seq 1 15); do
+        wait_dialogs
+        line="$(nodes | grep " $1\$" | head -1)"
+        if [[ -n "$line" ]]; then
+            read -r x1 y1 x2 y2 <<< "$(echo "$line" | grep -o '[0-9]\+' | head -4 | tr '\n' ' ')"
+            echo "row $1 at $x1,$y1 $x2,$y2"
+            adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))
+            return 0
+        fi
+        sleep 4
+    done
+    return 1
+}
+echo "== choose ${TEST_FILE:=prueba.pdf}"
+if ! tap_row "$TEST_FILE"; then
+    adb shell input tap 73 192; sleep 3; wait_dialogs      # the picker's drawer
+    adb shell input tap 441 642; sleep 5; shot downloads   # Downloads
+    tap_row "$TEST_FILE" || nodes | head -20
 fi
-sleep 8; front; shot after-pick
+sleep 14; wait_dialogs; front; shot after-pick
 
 echo "== log"
 adb logcat -d -v brief | grep -E "$tag|TEST|AndroidRuntime|FATAL|DEBUG   |libc    |craft\.android|RustStdoutStderr" | tail -150
